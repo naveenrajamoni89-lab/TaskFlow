@@ -1,0 +1,12 @@
+
+.cursor/hooks.json
+.cursor/hooks/after-agent-response.js
+**/.env
+**/.env.*
+!**/.env.example
+node_modules/
+/frontend/dist/
+/backend/uploads/
+/backend/stream-demo.csv
+/backend/sample-export.csv
+*.log
