@@ -1,13 +1,17 @@
 import axios from 'axios'
 
 export const sessionKey = 'taskflow.token'
+const pagesBuild = import.meta.env.MODE === 'pages'
+const configuredUrl = import.meta.env.VITE_API_URL?.trim()
+export const apiUnavailable = pagesBuild && !configuredUrl?.startsWith('https://')
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: configuredUrl || (pagesBuild ? undefined : 'http://localhost:5000/api'),
   timeout: 10000,
 })
 
 api.interceptors.request.use((config) => {
+  if (apiUnavailable) throw Object.assign(new Error('The hosted TaskFlow API has not been configured.'), { code: 'TASKFLOW_API_UNAVAILABLE' })
   const token = localStorage.getItem(sessionKey)
   if (token && !config.publicRequest) config.headers.Authorization = 'Bearer ' + token
   return config
@@ -27,6 +31,7 @@ api.interceptors.response.use(undefined, (error) => {
 })
 
 export function errorMessage(error) {
+  if (error.code === 'TASKFLOW_API_UNAVAILABLE') return error.message
   const data = error.response?.data
   const details = Array.isArray(data?.details) ? data.details
     .filter((item) => item && typeof item.message === 'string')

@@ -36,6 +36,12 @@ Create `backend/.env` from `backend/.env.example` if it is missing. Set `MONGODB
 
 Restart the affected server after changing environment variables. If a configured MongoDB connection fails, backend startup exits with an error. To generate a signing secret, run `node -p "require('node:crypto').randomBytes(32).toString('hex')"` and put its output in the ignored `backend/.env` file.
 
+## GitHub Pages deployment
+
+The `gh-pages` branch publishes the built React frontend at `/TaskFlow/`. Its GitHub Pages source is the root of that branch. For updates, run `npm ci` and `npm run build:pages` from `frontend`, then publish the contents of `frontend/dist` to the deployment branch. The Express backend requires a separate Node.js host with MongoDB access and persistent attachment storage.
+
+On the backend host, set `CLIENT_ORIGIN=https://naveenrajamoni89-lab.github.io` and configure the backend-only `MONGODB_URI` and `JWT_SECRET`. Set `VITE_API_URL` to the public HTTPS API base ending in `/api` in the shell before building and publishing the frontend. Until that value is configured, the site displays its sign-in page with authentication disabled. Use private production accounts and keep demo credentials out of any public API deployment.
+
 ## Health endpoint
 
 `GET /api/health` returns HTTP 200 when Express is running. The database field reports the current Mongoose connection state. A successful Atlas connection changes the database field to `connected`.

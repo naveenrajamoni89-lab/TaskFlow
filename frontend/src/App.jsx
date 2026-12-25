@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import DashboardLayout from './layouts/DashboardLayout.jsx'
@@ -14,7 +14,8 @@ const Team = lazy(() => import('./pages/People.jsx').then(({ Team }) => ({ defau
 const Profile = lazy(() => import('./pages/People.jsx').then(({ Profile }) => ({ default: Profile })))
 
 export default function App() {
-  return <BrowserRouter><AuthProvider><Routes>
+  const Router = import.meta.env.MODE === 'pages' ? HashRouter : BrowserRouter
+  return <Router><AuthProvider><Routes>
     <Route path="/login" element={<AuthPage key="login" />} />
     <Route path="/register" element={<AuthPage key="register" registering />} />
     <Route element={<ProtectedRoute />}>
@@ -33,5 +34,5 @@ export default function App() {
       </Route>
     </Route>
     <Route path="*" element={<Navigate replace to="/" />} />
-  </Routes></AuthProvider></BrowserRouter>
+  </Routes></AuthProvider></Router>
 }
